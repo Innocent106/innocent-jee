@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050914">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Innocent · JEE</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#e0f2fe;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at 50% 0%,#0c1d3d 0%,#050914 65%) fixed;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(34,211,238,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.07) 1px,transparent 1px);background-size:36px 36px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:16px 0 40px}
+body.quiz-on .wrap{padding-bottom:170px}
+.hidden{display:none!important}
+.brand{font-family:Orbitron,Georgia,sans-serif;font-weight:800;font-size:24px;letter-spacing:.14em;color:#e0f2fe;text-shadow:0 0 12px #22d3ee,0 0 28px #7c3aed;margin:6px 0 2px}
+.sub{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.3em;color:#22d3ee;text-transform:uppercase;margin:4px 0 14px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.lbl{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.15em;color:#22d3ee;text-transform:uppercase;margin:10px 0 4px}
+button{font:inherit;background:rgba(12,18,34,.85);color:#e0f2fe;border:1px solid rgba(34,211,238,.35);border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover:not(:disabled){box-shadow:0 0 14px rgba(34,211,238,.45)}
+button:disabled{opacity:.4;cursor:default}
+button.active{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:#22d3ee;color:#fff;box-shadow:0 0 16px rgba(34,211,238,.5)}
+.sec{position:relative;display:block;width:100%;text-align:left;margin-bottom:14px;padding:20px 18px 18px;border-radius:6px 22px 6px 22px;border:1px solid var(--c);background:linear-gradient(135deg,rgba(12,18,34,.92),rgba(20,12,44,.86));box-shadow:0 0 24px color-mix(in srgb,var(--c) 25%,transparent),inset 0 0 40px color-mix(in srgb,var(--c) 6%,transparent);overflow:hidden;transition:transform .15s,box-shadow .2s}
+.sec:hover{transform:translateY(-2px);box-shadow:0 0 34px color-mix(in srgb,var(--c) 50%,transparent)}
+.sec.p{--c:#22d3ee}.sec.c{--c:#a78bfa}.sec.m{--c:#34d399}
+.sec .big{font-family:Orbitron,sans-serif;font-weight:800;font-size:26px;letter-spacing:.08em;background:linear-gradient(90deg,var(--c),#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec .meta{font-size:12px;color:#94a3b8;margin-top:8px;letter-spacing:.05em}
+.sec .icon{position:absolute;right:16px;top:12px;font-size:34px;color:var(--c);text-shadow:0 0 14px var(--c)}
+.sec::after{content:"";position:absolute;left:-40%;top:0;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-20deg);animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%{left:-40%}60%,100%{left:120%}}
+.qt{font-family:Orbitron,sans-serif;font-weight:800;font-size:20px;letter-spacing:.1em;background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 6px}
+.qt.c{background:linear-gradient(90deg,#a78bfa,#f0abfc);-webkit-background-clip:text;background-clip:text}
+.qt.m{background:linear-gradient(90deg,#34d399,#22d3ee);-webkit-background-clip:text;background-clip:text}
+.setup{background:rgba(12,18,34,.8);border:1px solid rgba(34,211,238,.35);border-radius:6px 18px 6px 18px;padding:12px;margin-bottom:12px;box-shadow:0 0 24px rgba(34,211,238,.14)}
+.stats{font-size:13px;color:#7dd3fc;margin:6px 0 10px;letter-spacing:.04em}
+.num{width:120px;font:inherit;background:rgba(12,18,34,.85);color:#e0f2fe;border:1px solid rgba(34,211,238,.35);border-radius:6px;padding:8px 10px}
+.num:focus{outline:none;box-shadow:0 0 14px rgba(34,211,238,.45)}
+.src{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.12em;color:#a78bfa;text-transform:uppercase;margin-bottom:8px}
+.card{background:rgba(12,18,34,.8);border:1px solid rgba(34,211,238,.35);border-radius:6px 18px 6px 18px;padding:20px;min-height:260px;box-shadow:0 0 24px rgba(34,211,238,.14),inset 0 0 40px rgba(34,211,238,.04);backdrop-filter:blur(6px)}
+.label{font-family:Orbitron,sans-serif;font-size:10px;color:#22d3ee;letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px}
+.question{font-size:18px;line-height:1.55;margin-bottom:14px;text-shadow:0 0 8px rgba(96,165,250,.25)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;padding:12px 14px;font-size:16px;line-height:1.4;border-radius:8px;width:100%}
+.opt .k{display:inline-block;width:26px;color:#22d3ee;font-weight:700}
+.opt.good{background:rgba(16,185,129,.16);border-color:#34d399;box-shadow:0 0 16px rgba(52,211,153,.45)}
+.opt.bad{background:rgba(244,63,94,.16);border-color:#fb7185;box-shadow:0 0 16px rgba(251,113,133,.45)}
+.exp{margin-top:14px;padding:12px;border-radius:8px;background:rgba(8,14,28,.75);border:1px solid rgba(34,211,238,.35);font-size:15px;line-height:1.5}
+.exp b{display:block;margin-bottom:4px}
+.nav{display:flex;gap:10px;margin-top:12px}
+.nav button{flex:1}
+.done{text-align:center;color:#7dd3fc;padding:40px 10px;font-size:16px}
+.char{position:fixed;z-index:6;width:62px;height:116px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+.char.dragging{cursor:grabbing;animation:none;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+.char.walking{transition:left .8s ease-in-out,top .8s ease-in-out}
+.char svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.char.laugh svg{animation:laughBounce .35s ease-in-out 7}
+.char.angry svg{animation:shake .12s linear 10}
+@media (min-width:600px){.char{width:72px;height:134px}}
+.bubble{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;background:#22d3ee;color:#031425;font-family:Orbitron,sans-serif;font-weight:800;font-size:12px;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 0 12px rgba(34,211,238,.6)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes laughBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-3deg)}}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+#intro{position:fixed;inset:0;z-index:9999;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#0b1a3a 0%,#03050c 70%);animation:introOut .4s ease 4.6s forwards;cursor:pointer}
+#intro .grid{position:absolute;left:-50%;right:-50%;top:-30%;bottom:-30%;background-image:linear-gradient(rgba(96,165,250,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.18) 1px,transparent 1px);background-size:40px 40px;transform:perspective(400px) rotateX(60deg);animation:gridMove 1.5s linear infinite}
+@keyframes gridMove{from{background-position:0 0}to{background-position:0 40px}}
+#intro .ring{position:absolute;width:280px;height:280px;border-radius:50%;border:2px solid transparent;border-top-color:#60a5fa;border-bottom-color:#a78bfa;box-shadow:0 0 30px rgba(96,165,250,.35);animation:spin 2.4s linear infinite}
+#intro .ring2{position:absolute;width:210px;height:210px;border-radius:50%;border:1px solid transparent;border-left-color:#22d3ee;border-right-color:#7c3aed;animation:spin 3.6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#intro .small{letter-spacing:.5em;text-transform:uppercase;color:#93c5fd;font-size:13px;opacity:0;margin-bottom:14px;animation:fadeIn .8s ease .8s forwards;font-family:Orbitron,sans-serif}
+#intro .title{font-family:Orbitron,Georgia,serif;font-weight:800;font-size:40px;letter-spacing:.12em;color:#e0f2fe;display:flex}
+#intro .title span{display:inline-block;opacity:0;transform:translateY(20px) scale(.8);filter:blur(6px);animation:letterIn .6s ease forwards;animation-delay:var(--d);text-shadow:0 0 12px #60a5fa,0 0 30px #7c3aed}
+#intro .tag{position:absolute;bottom:14%;color:#64748b;font-size:11px;letter-spacing:.25em;opacity:0;animation:fadeIn .8s ease 2.2s forwards;font-family:Orbitron,sans-serif}
+#intro .bar{position:absolute;bottom:20%;width:60%;height:3px;background:rgba(148,163,184,.2);border-radius:99px;overflow:hidden}
+#intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#a78bfa,#22d3ee);animation:load 5s linear forwards}
+@keyframes letterIn{to{opacity:1;transform:none;filter:none}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes load{to{width:100%}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="hub">
+    <div class="brand">INNOCENT</div>
+    <div class="sub">Choose your section</div>
+    <div class="lbl">JEE Exam</div>
+    <div class="row" id="hubExam"></div>
+    <div class="row"><button id="newProg">New program</button></div>
+    <div id="secs"></div>
+  </div>
+
+  <div id="report" class="hidden">
+    <div class="row"><button id="repBack">← Sections</button></div>
+    <div class="qt p">NEW PROGRAM</div>
+    <div class="card">
+      <div class="label">Is session ka result</div>
+      <div class="question" id="repNow"></div>
+      <div class="label">Pichle session se tulna</div>
+      <div class="question" id="repCmp"></div>
+    </div>
+    <div class="nav"><button id="repNew">Naya session shuru karo</button></div>
+  </div>
+  <div id="quiz" class="hidden">
+    <div class="row"><button id="backBtn">← Sections</button></div>
+    <div class="qt p" id="qTitle"></div>
+    <div class="setup">
+      <div class="lbl">JEE Exam</div><div class="row" id="eChips"></div>
+      <div class="lbl">Question source</div><div class="row"><button id="srcPrac">Practice</button><button id="srcPyq">PYQ 2002–2026</button><select id="yearSel" class="num" style="width:auto"></select></div>
+      <div class="lbl">Number of questions (type any number)</div><div class="row"><input id="qCount" class="num" type="number" inputmode="numeric" min="1" max="1000" placeholder="e.g. 20"><button id="setCount">Set</button><button id="unlBtn">Unlimited</button></div>
+      <div class="lbl">Difficulty</div><div class="row" id="lChips"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div id="content">
+        <div class="label" id="qlabel"></div>
+        <div class="src" id="qsrc"></div>
+        <div class="question" id="question"></div>
+        <div class="opts" id="opts"></div>
+        <div class="exp hidden" id="exp"></div>
+      </div>
+      <div class="done hidden" id="doneMsg"></div>
+    </div>
+    <div class="nav"><button id="prevBtn">← Previous</button><button id="nextBtn">Next →</button></div>
+    <div class="nav"><button id="restartBtn">Shuffle</button><button id="toneBtn">Study tone: On</button></div>
+  </div>
+</div>
+<div class="char" id="hero"></div>
+<script>
+/*GEN_START*/
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const sg=(v,s)=>(v>=0?"+ ":"− ")+Math.abs(v)+s;
+const fracStr=(p,q)=>{const g=gcd(p,q);p/=g;q/=g;return q===1?String(p):`${p}/${q}`;};
+const isNum=s=>s!==""&&isFinite(Number(s));
+function mk(l,q,correct,others,e){
+  const c=String(correct),set=[c];
+  for(const x of others){const s=String(x);if(!set.includes(s))set.push(s);}
+  if(set.length<4){
+    if(!isNum(c))throw 0;
+    const base=Number(c),dec=(c.split(".")[1]||"").length,st=dec?Math.pow(10,-dec):1;
+    for(let k=1;set.length<4;k++){const s=(base+(k%2?1:-1)*Math.ceil(k/2)*st).toFixed(dec);if(!set.includes(s))set.push(s);}
+  }
+  const o=shuffle(set.slice(0,4));
+  return {lvl:l,q,o,a:o.indexOf(c),e};
+}
+function ch(l,q,correct,pool,e){
+  pool=[...new Set(pool)];
+  const others=shuffle(pool.filter(x=>x!==correct)).slice(0,3);
+  if(others.length<3)throw 0;
+  const o=shuffle([correct,...others]);
+  return {lvl:l,q,o,a:o.indexOf(correct),e};
+}
+/* ================= PHYSICS ================= */
+const PHY=[
+{l:"Easy",f(){const u=rnd(1,30),a=rnd(1,9),t=rnd(2,12),v=u+a*t;return mk("Easy",`A body starts at ${u} m/s and accelerates uniformly at ${a} m/s². Find its velocity after ${t} s.`,v,[u*t,u+a,v+a,v-u],`v = u + at = ${u} + ${a}×${t} = ${v} m/s`);}},
+{l:"Easy",f(){const u=rnd(0,20),a=2*rnd(1,5),t=rnd(2,8),s=u*t+a*t*t/2;return mk("Easy",`Initial velocity ${u} m/s, acceleration ${a} m/s². Displacement after ${t} s?`,s,[u*t,s+a,u*t+a*t,a*t*t],`s = ut + ½at² = ${s} m`);}},
+{l:"Easy",f(){const t=rnd(1,10),h=5*t*t;return mk("Easy",`A stone is dropped from rest and falls for ${t} s (g = 10 m/s²). Distance fallen?`,h,[10*t,h+5,2*h,t*t],`h = ½gt² = 5t² = ${h} m`);}},
+{l:"Medium",f(){const k=rnd(1,10),h=5*k*k,v=10*k;return mk("Medium",`A body falls freely from a height of ${h} m (g = 10 m/s²). Speed on reaching the ground?`,v,[k,2*v,v+k,h],`v = √(2gh) = √${20*h} = ${v} m/s`);}},
+{l:"Medium",f(){const k=rnd(2,6),u=20*k,H=5*k*k;return mk("Medium",`A projectile is launched at ${u} m/s at 30° (g = 10 m/s²). Maximum height?`,H,[2*H,u,H+5,u*k],`H = u²sin²θ/2g = ${H} m`);}},
+{l:"Medium",f(){const k=rnd(1,9),u=10*k;return mk("Medium",`A projectile is launched at ${u} m/s at 30° (g = 10 m/s²). Time of flight?`,k,[2*k,k+1,u,5*k],`T = 2u sinθ/g = ${k} s`);}},
+{l:"Medium",f(){const k=rnd(1,10),u=10*k;const R=u*u/10;return mk("Medium",`A projectile is launched at 45° with speed ${u} m/s (g = 10 m/s²). Horizontal range?`,R,[R/2,2*R,u,R+u],`R = u²sin2θ/g = u²/10 = ${R} m`);}},
+{l:"Easy",f(){const m=rnd(1,20),a=rnd(1,12),F=m*a;return mk("Easy",`A ${m} kg body accelerates at ${a} m/s². Net force on it?`,F,[m+a,2*F,F+m,a],`F = ma = ${F} N`);}},
+{l:"Medium",f(){const m=rnd(1,10),a=rnd(1,8),F=m*(5+a);return mk("Medium",`A ${m} kg block on a rough floor (μ = 0.5, g = 10 m/s²) is pulled by a ${F} N force. Its acceleration?`,a,[a+1,5+a,F/m,2*a],`F − μmg = ma → a = ${a} m/s²`);}},
+{l:"Hard",f(){let m1,m2,a=0;for(let i=0;i<500&&!a;i++){m1=rnd(2,20);m2=rnd(1,m1-1);if((10*(m1-m2))%(m1+m2)===0)a=10*(m1-m2)/(m1+m2);}if(!a)throw 0;return mk("Hard",`Masses ${m1} kg and ${m2} kg hang over a frictionless pulley (g = 10 m/s²). Acceleration of the system?`,a,[a+1,2*a,m1-m2,a+3],`a = (m₁−m₂)g/(m₁+m₂) = ${a} m/s²`);}},
+{l:"Easy",f(){const m=2*rnd(1,10),v=rnd(1,20),K=m*v*v/2;return mk("Easy",`A ${m} kg body moves at ${v} m/s. Its kinetic energy?`,K,[m*v,m*v*v,2*K,K+v],`KE = ½mv² = ${K} J`);}},
+{l:"Easy",f(){const m=rnd(1,20),h=rnd(1,20),U=10*m*h;return mk("Easy",`A ${m} kg body is raised by ${h} m (g = 10 m/s²). Gain in potential energy?`,U,[m*h,2*U,U+10,10*m+h],`U = mgh = ${U} J`);}},
+{l:"Easy",f(){const W=rnd(1,200),t=rnd(1,10),P=W*t;return mk("Easy",`Work done is ${P} J in ${t} s. Power?`,P/t,[t,P+t,P,P*t],`P = W/t = ${P/t} W`);}},
+{l:"Medium",f(){const u1=2*rnd(1,10),u2=2*rnd(0,10),v=(u1+u2)/2;return mk("Medium",`Two equal masses move along a line at ${u1} m/s and ${u2} m/s in the same direction and stick together. Final speed?`,v,[u1,u2,u1+u2,v+1],`v = (m u₁ + m u₂)/2m = ${v} m/s`);}},
+{l:"Medium",f(){const r=rnd(1,10),k=rnd(1,5),v=rnd(1,10),m=r*k,F=k*v*v;return mk("Medium",`A ${m} kg body moves in a circle of radius ${r} m at ${v} m/s. Centripetal force?`,F,[m*v*v,v*v,F+m,2*F],`F = mv²/r = ${F} N`);}},
+{l:"Hard",f(){const n=rnd(1,5);return mk("Hard",`Ratio of gravitational acceleration at height h = ${n}R (R = Earth's radius) to its value at the surface?`,`1/${(n+1)*(n+1)}`,[`1/${n+1}`,`1/${n*n+1}`,`${n+1}/1`,`1/${n*n}`],`g' = gR²/(R+h)² = g/${(n+1)*(n+1)}`);}},
+{l:"Hard",f(){const k=rnd(2,5);return mk("Hard",`The mass of a spring-block oscillator is multiplied by ${k*k}. The time period becomes how many times the original?`,k,[k*k,2*k,k+1,k-1],`T = 2π√(m/k) ∝ √m → factor = ${k}`);}},
+{l:"Medium",f(){const n=rnd(2,4);return mk("Medium",`The length of a simple pendulum is increased ${n*n} times. Its time period increases by a factor of?`,n,[n*n,2*n,n+1,n*n*n],`T ∝ √L → factor = √${n*n} = ${n}`);}},
+{l:"Easy",f(){const f=rnd(1,50),l=rnd(1,10),v=f*l;return mk("Easy",`A wave has frequency ${f} Hz and wavelength ${l} m. Its speed?`,v,[f+l,f,v+l,v-f],`v = fλ = ${v} m/s`);}},
+{l:"Hard",f(){const L=rnd(1,10),k=rnd(1,10),n=rnd(1,5),v=2*L*k;return mk("Hard",`A string of length ${L} m has wave speed ${v} m/s. Frequency of the ${n}th harmonic?`,n*k,[(n+1)*k,n*k+1,n*v,v],`f_n = nv/2L = ${n*k} Hz`);}},
+{l:"Medium",f(){const P1=rnd(1,10),m=rnd(2,6);return mk("Medium",`An ideal gas at ${P1} atm and 300 K is heated at constant volume to ${300*m} K. New pressure?`,P1*m,[P1+m,2*P1*m,P1+1,P1*m+m],`P₂/P₁ = T₂/T₁ = ${m} → P₂ = ${P1*m} atm`);}},
+{l:"Medium",f(){const k=rnd(1,4),eta=20*(5-k);return mk("Medium",`A Carnot engine works between 500 K (source) and ${100*k} K (sink). Efficiency?`,`${eta}%`,[`${100-eta}%`,`${eta/2}%`,`${k*20}%`,`${eta+10}%`],`η = 1 − Tc/Th = 1 − ${100*k}/500 = ${eta}%`);}},
+{l:"Easy",f(){const a=rnd(1,30),b=rnd(1,30);return mk("Easy",`Resistors of ${a} Ω and ${b} Ω are in series. Equivalent resistance?`,a+b,[a*b,Math.abs(a-b),a+b+1,Math.max(a,b)],`R = R₁ + R₂ = ${a+b} Ω`);}},
+{l:"Medium",f(){let a,b,ok=false;for(let i=0;i<500&&!ok;i++){a=rnd(2,30);b=rnd(2,30);if(a!==b&&(a*b)%(a+b)===0)ok=true;}if(!ok)throw 0;const R=a*b/(a+b);return mk("Medium",`Resistors of ${a} Ω and ${b} Ω are in parallel. Equivalent resistance?`,R,[a+b,a*b,Math.abs(a-b),2*R],`R = R₁R₂/(R₁+R₂) = ${R} Ω`);}},
+{l:"Easy",f(){const V=rnd(1,20),I=rnd(1,10),P=V*I;return mk("Easy",`A device runs on ${V} V and draws ${I} A. Power consumed?`,P,[V+I,2*P,V,I],`P = VI = ${P} W`);}},
+{l:"Medium",f(){const C=2*rnd(1,10),V=rnd(1,10),U=C*V*V/2;return mk("Medium",`A ${C} µF capacitor is charged to ${V} V. Energy stored (in µJ)?`,U,[C*V,2*U,U+V,C*V*V],`U = ½CV² = ${U} µJ`);}},
+{l:"Medium",f(){const N=rnd(1,20),k=rnd(1,10),t=rnd(1,10),Phi=k*t;return mk("Medium",`A coil of ${N} turns has flux change of ${Phi} Wb in ${t} s. Induced EMF?`,N*k,[N*t,Phi,N+k,2*N*k],`ε = N·ΔΦ/Δt = ${N*k} V`);}},
+{l:"Easy",f(){const B=rnd(1,9),I=rnd(1,10),L=rnd(1,10),F=B*I*L;return mk("Easy",`A ${L} m wire carries ${I} A at right angles to a ${B} T field. Force on wire?`,F,[B+I+L,2*F,B*I,I*L+B],`F = BIL = ${F} N`);}},
+{l:"Hard",f(){let u,v,f=0;for(let i=0;i<500;i++){u=rnd(2,30);v=rnd(2,30);if((u*v)%(u+v)===0){f=u*v/(u+v);break;}}if(!f)throw 0;return mk("Hard",`A converging lens forms a real image ${v} cm away for an object placed ${u} cm away. Focal length?`,f,[u+v,Math.abs(u-v),u*v,f+5],`1/f = 1/u + 1/v → f = ${f} cm`);}},
+{l:"Medium",f(){const u=rnd(1,9),m=rnd(2,6),v=u*m;return mk("Medium",`A lens forms an image ${v} cm from the lens for an object ${u} cm away. Magnification?`,m,[m+1,v,u,m*m],`m = v/u = ${m}`);}},
+{l:"Medium",f(){const n=pick([1.5,2,1.25,1.2]);const pool=["1.5×10⁸ m/s","2×10⁸ m/s","2.4×10⁸ m/s","2.5×10⁸ m/s","3×10⁸ m/s"];const ans={1.5:"2×10⁸ m/s",2:"1.5×10⁸ m/s",1.25:"2.4×10⁸ m/s",1.2:"2.5×10⁸ m/s"}[n];return ch("Medium",`Speed of light in a medium of refractive index ${n} (c = 3×10⁸ m/s)?`,ans,pool,`v = c/n = ${ans}`);}},
+{l:"Medium",f(){const E=pick([1,2,4,5,8,10]),lam=1240/E;return mk("Medium",`Energy (in eV) of a photon of wavelength ${lam} nm? (hc ≈ 1240 eV·nm)`,E,[E+1,2*E,lam/10,E+2],`E = 1240/λ = ${E} eV`);}},
+{l:"Medium",f(){const E=rnd(3,10),phi=rnd(1,E-1),K=E-phi;return mk("Medium",`Photon energy is ${E} eV and work function is ${phi} eV. Maximum kinetic energy of photoelectrons?`,K,[E,phi,K+1,E+phi],`K_max = hf − φ = ${K} eV`);}},
+{l:"Hard",f(){const k=rnd(1,5),c=rnd(10,99),N0=c*Math.pow(2,k);return mk("Hard",`A sample has ${N0} nuclei and half-life of 10 s. Nuclei remaining after ${10*k} s?`,c,[N0/2,2*c,N0/4,c+k],`N = N₀(1/2)^(t/T) = ${N0}/2^${k} = ${c}`);}},
+{l:"Medium",f(){const A=rnd(210,238),Z=rnd(84,92);return mk("Medium",`A nucleus of atomic number ${Z} and mass number ${A} emits an alpha particle. Atomic number of the daughter nucleus?`,Z-2,[Z,Z-1,Z+2,Z-4],`α-decay: Z → Z−2, A → A−4`);}},
+{l:"Medium",f(){const m=rnd(1,10),R=rnd(1,5),I=m*R*R;return mk("Medium",`Moment of inertia of a thin ring of mass ${m} kg and radius ${R} m about its axis?`,I,[m*R,I/2,I+m,2*I],`I = mR² = ${I} kg·m²`);}},
+{l:"Easy",f(){const F=rnd(1,20),r=rnd(1,10),t=F*r;return mk("Easy",`A force of ${F} N acts perpendicular at distance ${r} m from the axis. Torque?`,t,[F+r,t*2,F,r],`τ = Fr = ${t} N·m`);}},
+{l:"Easy",f(){const h=rnd(1,20);return mk("Easy",`Water (density 1000 kg/m³, g = 10 m/s²) is at a depth of ${h} m. Pressure due to water?`,`${h}×10⁴ Pa`,[`${h}×10³ Pa`,`${2*h}×10⁴ Pa`,`${h}×10⁵ Pa`,`${h+1}×10⁴ Pa`],`P = ρgh = 1000×10×${h} = ${h}×10⁴ Pa`);}},
+{l:"Medium",f(){const F1=rnd(1,20),k=rnd(2,10),F2=F1*k;return mk("Medium",`In a hydraulic press, a ${F1} N force acts on a piston and the area ratio A₂/A₁ = ${k}. Output force?`,F2,[F1+k,F1*k*k,F2+F1,k],`F₂ = F₁(A₂/A₁) = ${F2} N`);}},
+{l:"Easy",f(){const m=rnd(1,10),L=rnd(1,50),Q=m*L;return mk("Easy",`Latent heat of a substance is ${L} J/kg. Heat needed to melt ${m} kg at its melting point?`,Q,[m+L,2*Q,L,m],`Q = mL = ${Q} J`);}},
+];
+/* ================= CHEMISTRY ================= */
+const CMP=[["H₂O",18,1],["CO₂",44,2],["NaOH",40,1],["CaCO₃",100,3],["H₂SO₄",98,4],["MgO",40,1],["Al₂O₃",102,3],["CH₄",16,0]];
+const ELEM=[["C",6,12,14],["N",7,14,15],["O",8,16,16],["Na",11,23,1],["Mg",12,24,2],["Al",13,27,13],["S",16,32,16],["Cl",17,35,17],["K",19,39,1],["Ca",20,40,2],["Fe",26,56,8],["Cu",29,64,11]];
+const HYB=[["CH₄","sp³","Tetrahedral"],["C₂H₄","sp²","Trigonal planar"],["C₂H₂","sp","Linear"],["BF₃","sp²","Trigonal planar"],["NH₃","sp³","Trigonal pyramidal"],["H₂O","sp³","Bent"],["BeCl₂","sp","Linear"],["PCl₅","sp³d","Trigonal bipyramidal"],["SF₆","sp³d²","Octahedral"],["CO₂","sp","Linear"],["SO₂","sp²","Bent"]];
+const HYB_SP=["sp","sp²","sp³","sp³d","sp³d²"];
+const SHAPES=["Linear","Bent","Trigonal planar","Tetrahedral","Trigonal pyramidal","Trigonal bipyramidal","Octahedral"];
+const CHEM=[
+{l:"Easy",f(){const [nm,M]=pick(CMP),k=rnd(1,10);return mk("Easy",`How many moles are in ${k*M} g of ${nm}? (Molar mass = ${M} g/mol)`,k,[k+1,2*k,M,k+2],`n = mass/M = ${k*M}/${M} = ${k} mol`);}},
+{l:"Easy",f(){const [nm,M]=pick(CMP),n=rnd(1,10);return mk("Easy",`What is the mass of ${n} mol of ${nm}? (Molar mass = ${M} g/mol)`,n*M,[n*M+M,M+n,2*n*M,n*M-M],`m = n×M = ${n}×${M} = ${n*M} g`);}},
+{l:"Easy",f(){const n=rnd(1,14);return rnd(0,1)?mk("Easy",`[H⁺] = 10^-${n} M. What is the pH?`,n,[14-n,n+1,14+n,n-1],`pH = −log[H⁺] = ${n}`):mk("Easy",`[OH⁻] = 10^-${n} M. What is the pOH?`,n,[14-n,n+1,14+n,n-1],`pOH = −log[OH⁻] = ${n}`);}},
+{l:"Medium",f(){const k=rnd(1,10),V=rnd(1,10);return mk("Medium",`${k*V} mol of solute is dissolved to make ${V} L of solution. Molarity?`,k,[k+1,2*k,V,k*V],`M = n/V = ${k*V}/${V} = ${k} M`);}},
+{l:"Medium",f(){const kg=rnd(1,10),k=rnd(1,10);return mk("Medium",`${k*kg} mol of solute is dissolved in ${kg} kg of solvent. Molality?`,k,[k+1,kg,2*k,k*kg],`m = moles/kg solvent = ${k} mol/kg`);}},
+{l:"Medium",f(){const k=rnd(1,9);return mk("Medium",`Vapour pressure of pure solvent is 100 mmHg. Mole fraction of the solvent in a solution is 0.${k}. Vapour pressure of the solution (Raoult's law)?`,10*k,[10*k+10,k,100-10*k,20*k],`P = X·P° = 0.${k} × 100 = ${10*k} mmHg`);}},
+{l:"Hard",f(){const pKa=rnd(3,6),k=rnd(1,2);return mk("Hard",`Acidic buffer with pKa = ${pKa}. Ratio [salt]/[acid] = 10^${k}. Find the pH.`,pKa+k,[pKa-k,pKa,pKa+2*k,k],`Henderson–Hasselbalch: pH = pKa + log([A⁻]/[HA]) = ${pKa+k}`);}},
+{l:"Easy",f(){const [s,Z,A]=pick(ELEM);return mk("Easy",`How many neutrons are in the nucleus of ${s}? (Z = ${Z}, A = ${A})`,A-Z,[Z,A,A+Z,A-Z+1],`N = A − Z = ${A-Z}`);}},
+{l:"Easy",f(){const [s,Z]=pick(ELEM),c=pick([1,2,3,-1,-2]),cs=c>0?"+"+(c>1?c:""):"−"+(c<-1?-c:"");return mk("Easy",`How many electrons are in the ${s}${cs} ion (Z = ${Z})?`,Z-c,[Z,Z+c,Z-2*c,Z+2*c],`electrons = Z − charge = ${Z-c}`);}},
+{l:"Medium",f(){const l=rnd(0,3),nm=["s","p","d","f"][l];return mk("Medium",`Maximum number of electrons in a ${nm}-subshell?`,2*(2*l+1),[2*l,2*l+1,4*l+2,2*(l+1)+1],`2(2l+1) = ${2*(2*l+1)}`);}},
+{l:"Easy",f(){const n=rnd(1,6);return mk("Easy",`Number of orbitals in shell n = ${n}?`,n*n,[2*n*n,n,n+1,2*n],`n² = ${n*n} orbitals`);}},
+{l:"Easy",f(){const [s,Z,A,g]=pick(ELEM);return ch("Easy",`Group number of ${s} (Z = ${Z}) in the modern periodic table?`,String(g),["1","2","13","14","15","16","17","18","8","11"],`${s} is in group ${g}.`);}},
+{l:"Medium",f(){const s=pick(HYB);return ch("Medium",`Hybridisation of the central atom in ${s[0]}?`,s[1],HYB_SP,`${s[0]} has ${s[1]} hybridisation.`);}},
+{l:"Medium",f(){const s=pick(HYB);return ch("Medium",`Molecular shape of ${s[0]}?`,s[2],SHAPES,`${s[0]} is ${s[2]} (${s[1]}).`);}},
+{l:"Medium",f(){const Nb=rnd(4,10),Na=Nb-2*rnd(0,Math.floor(Nb/2)),bo=(Nb-Na)/2;return mk("Medium",`A molecule has ${Nb} bonding and ${Na} antibonding electrons (MO theory). Bond order?`,bo,[Nb,Na,bo+1,Nb+Na],`BO = (N_b − N_a)/2 = ${bo}`);}},
+{l:"Hard",f(){const V=rnd(1,7),N=rnd(0,7),B=2*rnd(0,4),FC=V-N-B/2;return mk("Hard",`An atom has ${V} valence electrons, ${N} non-bonding electrons and ${B} bonds. Formal charge?`,FC,[FC+1,FC-1,V,N],`FC = V − N − B/2 = ${FC}`);}},
+{l:"Medium",f(){const p=rnd(-200,200),r=rnd(-200,200),d=p-r;return mk("Medium",`ΔH°f of products = ${p} kJ/mol, of reactants = ${r} kJ/mol. ΔH° of reaction?`,d,[p+r,-d,d+10,p],`ΔH = ΣΔH°f(products) − ΣΔH°f(reactants) = ${d} kJ`);}},
+{l:"Medium",f(){const b=rnd(100,500),f=rnd(100,500),d=b-f;return mk("Medium",`Energy to break bonds = ${b} kJ; energy released on forming bonds = ${f} kJ. ΔH of the reaction?`,d,[b+f,-d,d+50,f],`ΔH = Σ bonds broken − Σ bonds formed = ${d} kJ`);}},
+{l:"Easy",f(){const a=rnd(-150,150),b=rnd(-150,150);return mk("Easy",`Two steps of a Hess's-law cycle have ΔH₁ = ${a} kJ and ΔH₂ = ${b} kJ. Overall ΔH?`,a+b,[a-b,a+b+10,-(a+b),a],`ΔH = ΔH₁ + ΔH₂ = ${a+b} kJ`);}},
+{l:"Hard",f(){const H=rnd(-100,100),TS=rnd(-100,100),G=H-TS;return mk("Hard",`ΔH = ${H} kJ and TΔS = ${TS} kJ at a given temperature. Find ΔG.`,G,[H+TS,-G,H,G+10],`ΔG = ΔH − TΔS = ${G} kJ`);}},
+{l:"Medium",f(){const C=rnd(1,8),A=rnd(1,8),B=rnd(1,8);return mk("Medium",`For A + B ⇌ C at equilibrium, [A] = ${A} M, [B] = ${B} M, [C] = ${C} M. Find Kc.`,fracStr(C,A*B),[fracStr(A*B,C),fracStr(A,B*C),`${C*A*B}`,fracStr(C*A,B)],`Kc = [C]/([A][B]) = ${fracStr(C,A*B)}`);}},
+{l:"Medium",f(){const E=[["Cu²⁺/Cu",0.34],["Zn²⁺/Zn",-0.76],["Ag⁺/Ag",0.80],["Fe²⁺/Fe",-0.44],["Ni²⁺/Ni",-0.25]];const c=pick(E),a=pick(E.filter(x=>x!==c));const ans=(c[1]-a[1]).toFixed(2);return mk("Medium",`E°(${c[0]}) = ${c[1]} V and E°(${a[0]}) = ${a[1]} V. Standard EMF of the cell with ${c[0]} as cathode?`,ans,[(c[1]+a[1]).toFixed(2),(a[1]-c[1]).toFixed(2),(c[1]-a[1]+0.1).toFixed(2),(-(c[1]-a[1])+0.5).toFixed(2)],`E°cell = E°cathode − E°anode = ${ans} V`);}},
+{l:"Easy",f(){const I=rnd(1,20),t=rnd(1,60),Q=I*t;return mk("Easy",`A current of ${I} A flows for ${t} s. Charge passed?`,Q,[I+t,2*Q,I,t],`Q = It = ${Q} C`);}},
+{l:"Medium",f(){const k=rnd(1,5),A=rnd(1,5),m=rnd(1,2),r=k*Math.pow(A,m);return mk("Medium",`Rate = k[A]^${m} with k = ${k} and [A] = ${A} M. Rate?`,r,[k*A,k*Math.pow(A,m+1),k+A,2*r],`rate = k[A]^${m} = ${r}`);}},
+{l:"Medium",f(){const k=rnd(1,6),A0=k*rnd(2,10),t=A0/k;return mk("Medium",`Zero-order reaction: [A]₀ = ${A0} M, k = ${k} M/s. Time to finish the reaction?`,t,[A0,A0*k,t+1,k],`t = [A]₀/k = ${t} s`);}},
+{l:"Easy",f(){const n=rnd(1,10),names=["meth","eth","prop","but","pent","hex","hept","oct","non","dec"];return ch("Easy",`IUPAC root name for a saturated chain with ${n} carbon atoms?`,names[n-1]+"ane",names.map(x=>x+"ane"),`${n} carbons → ${names[n-1]}ane`);}},
+{l:"Medium",f(){const C=rnd(2,10),d=rnd(0,4),H=2*C+2-2*d;return mk("Medium",`A hydrocarbon C${C}H${H}. What is its degree of unsaturation?`,d,[d+1,C,H,2*d+1],`DoU = (2C + 2 − H)/2 = ${d}`);}},
+{l:"Easy",f(){const n=rnd(2,12);return mk("Easy",`An alkene has ${n} carbon atoms. Number of hydrogen atoms?`,2*n,[2*n+2,n,2*n-2,n+2],`CₙH₂ₙ → ${2*n} H atoms`);}},
+{l:"Hard",f(){const S=[["MnO₄⁻",1,4,-1],["Cr₂O₇²⁻",2,7,-2],["SO₄²⁻",1,4,-2],["NO₃⁻",1,3,-1],["ClO₃⁻",1,3,-1],["PO₄³⁻",1,4,-3],["MnO₄²⁻",1,4,-2]];const [f,n,O,c]=pick(S);const x=(c+2*O)/n;return mk("Hard",`Oxidation state of the central element in ${f}?`,x,[x-1,x+1,-x,O],`n·x − 2·${O} = ${c} → x = ${x}`);}},
+{l:"Hard",f(){const n1=rnd(1,10),n2=rnd(1,10),w=Math.min(n1,2*n2);return mk("Hard",`2H₂ + O₂ → 2H₂O. ${n1} mol H₂ and ${n2} mol O₂ are mixed. Maximum moles of H₂O formed?`,w,[n1+n2,2*n1,n2,Math.max(n1,2*n2)],`Limiting reagent: H₂O = min(n₁, 2n₂) = ${w} mol`);}},
+{l:"Easy",f(){const k=rnd(1,10),j=rnd(1,9),th=10*k,ac=k*j;return mk("Easy",`Theoretical yield is ${th} g and actual yield is ${ac} g. Percent yield?`,`${10*j}%`,[`${j}%`,`${100-10*j}%`,`${10*j+10}%`,`${k*j}%`],`% yield = actual/theoretical × 100 = ${10*j}%`);}},
+{l:"Hard",f(){const n=rnd(1,10),T=pick([100,200,300,400,500]),V=(0.082*n*T).toFixed(2);return mk("Hard",`${n} mol of an ideal gas at ${T} K and 1 atm (R = 0.082 L·atm/mol·K). Volume?`,V,[(2*V).toFixed(2),(V/2).toFixed(2),(V+1).toFixed(2),(n*T*0.0821).toFixed(2)],`V = nRT/P = ${n} × 0.082 × ${T} = ${V} L`);}},
+{l:"Hard",f(){const m=rnd(1,6);return mk("Hard",`Kb of water = 0.5 K·kg/mol. Molality of a solution = ${2*m} mol/kg. Elevation in boiling point (ΔTb) in K?`,m,[m+1,2*m,4*m,m+2],`ΔTb = Kb·m = 0.5 × ${2*m} = ${m} K`);}},
+{l:"Medium",f(){const n=rnd(1,10);return mk("Medium",`How many molecules are present in ${n} mol of a gas?`,`${n} × 6.022 × 10²³`,[`${2*n} × 6.022 × 10²³`,`${n} × 6.022 × 10²²`,`${n} × 6.022 × 10²⁴`,`${n+1} × 6.022 × 10²³`],`N = n × N_A`);}},
+];
+/* ================= MATHS ================= */
+const MATH=[
+{l:"Easy",f(){const r1=rnd(-9,9),r2=rnd(-9,9),b=-(r1+r2),c=r1*r2;return mk("Easy",`Find the sum of the roots of x² ${sg(b,"x")} ${sg(c,"")} = 0`,r1+r2,[c,b,-b+1,c+1],`Sum = −b/a = ${r1+r2}`);}},
+{l:"Easy",f(){const r1=rnd(-9,9),r2=rnd(-9,9),b=-(r1+r2),c=r1*r2;return mk("Easy",`Find the product of the roots of x² ${sg(b,"x")} ${sg(c,"")} = 0`,c,[-b,c+1,b,c-2],`Product = c/a = ${c}`);}},
+{l:"Easy",f(){const a=rnd(-20,40),d=pick([-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9,10]),n=rnd(2,30),t=a+(n-1)*d;return mk("Easy",`In an AP with first term ${a} and common difference ${d}, find the ${n}th term.`,t,[a+d,a+n*d,a+(n-2)*d,t+d],`aₙ = a + (n−1)d = ${t}`);}},
+{l:"Easy",f(){const a=rnd(-20,40),d=pick([-5,-3,-1,1,2,3,4,5,10]),n=rnd(2,30),S=n*(2*a+(n-1)*d)/2;return mk("Easy",`AP: first term ${a}, common difference ${d}. Sum of the first ${n} terms?`,S,[S+n,n*a,S-d,2*S],`Sₙ = n/2 [2a + (n−1)d] = ${S}`);}},
+{l:"Medium",f(){const a=rnd(1,9),n=rnd(2,8),t=a*Math.pow(2,n-1);return mk("Medium",`GP with first term ${a} and common ratio 2. Find the ${n}th term.`,t,[a*n,a*Math.pow(2,n),t+a,2*t],`aₙ = a·r^(n−1) = ${t}`);}},
+{l:"Medium",f(){const a=rnd(1,9),n=rnd(2,7),S=a*(Math.pow(2,n)-1);return mk("Medium",`GP with first term ${a} and ratio 2. Sum of first ${n} terms?`,S,[S+a,a*Math.pow(2,n),S-1,2*S],`Sₙ = a(rⁿ−1)/(r−1) = ${S}`);}},
+{l:"Medium",f(){const r=pick([[0.5,"1/2"],[-0.5,"−1/2"]]),a=3*rnd(1,10),S=r[0]>0?2*a:2*a/3;return mk("Medium",`GP with first term ${a} and common ratio ${r[1]}. Sum to infinity?`,S,[a,S/2,S+a,2*S],`S∞ = a/(1 − r) = ${S}`);}},
+{l:"Medium",f(){const n=rnd(4,12),r=rnd(0,n);let C=1;for(let i=0;i<r;i++)C=C*(n-i)/(i+1);return mk("Medium",`Evaluate ${n}C${r}.`,C,[C+1,2*C,Math.pow(2,n),n*r],`nCr = ${C}`);}},
+{l:"Medium",f(){const n=rnd(4,10),r=rnd(1,n);let P=1;for(let i=0;i<r;i++)P*=(n-i);return mk("Medium",`Evaluate ${n}P${r}.`,P,[P+n,n*r,Math.round(P/2),2*P],`nPr = ${P}`);}},
+{l:"Medium",f(){const n=rnd(4,12),k=rnd(1,n-1);let C=1;for(let i=0;i<k;i++)C=C*(n-i)/(i+1);return mk("Medium",`Coefficient of x^${k} in the expansion of (1 + x)^${n}?`,C,[C+n,2*C,Math.pow(2,n),n*k],`C(${n},${k}) = ${C}`);}},
+{l:"Easy",f(){const x=rnd(-10,20),a=rnd(1,9),b=rnd(-20,20),c=a*x+b;return mk("Easy",`Solve for x: ${a}x ${b>=0?"+ "+b:"− "+(-b)} = ${c}`,x,[x+1,x-2,-x,c],`x = (${c} − (${b}))/${a} = ${x}`);}},
+{l:"Easy",f(){const n=rnd(2,30),S=n*(n+1)*(2*n+1)/6;return mk("Easy",`Find 1² + 2² + … + ${n}².`,S,[S+n,n*(n+1)/2,n*n*n,S-n],`n(n+1)(2n+1)/6 = ${S}`);}},
+{l:"Medium",f(){const n=rnd(2,20),S=Math.pow(n*(n+1)/2,2);return mk("Medium",`Find 1³ + 2³ + … + ${n}³.`,S,[n*(n+1)/2,S+n,n*n*n,2*S],`(n(n+1)/2)² = ${S}`);}},
+{l:"Medium",f(){const a=rnd(2,30),b=rnd(2,30),g=gcd(a,b),L=a*b/g;return mk("Medium",`Find LCM of ${a} and ${b}.`,L,[g,a*b,L+a,L*2],`LCM = ab/HCF = ${L}`);}},
+{l:"Hard",f(){const a=rnd(0,4),b=rnd(0,3),c=rnd(0,2);if(a+b+c===0)throw 0;const d=(a+1)*(b+1)*(c+1);return mk("Hard",`How many positive divisors does N = 2^${a}·3^${b}·5^${c} have?`,d,[d+1,a+b+c,2*d,(a+1)+(b+1)+(c+1)],`τ(N) = (a+1)(b+1)(c+1) = ${d}`);}},
+{l:"Hard",f(){const a=rnd(2,9),n=rnd(2,25),m=rnd(3,11);let r=1;for(let i=0;i<n;i++)r=(r*a)%m;return mk("Hard",`Find the remainder when ${a}^${n} is divided by ${m}.`,r,[(r+1)%m,(r+2)%m,(m-r)%m,a%m],`by modular exponentiation = ${r}`);}},
+{l:"Medium",f(){const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=rnd(1,4);return mk("Medium",`Find |z| for z = ${a*k} + ${b*k}i.`,c*k,[a*k+b*k,(a+b)*k,c*k+1,2*c*k],`|z| = √(${a*k}² + ${b*k}²) = ${c*k}`);}},
+{l:"Easy",f(){const k=rnd(0,3),n=4*rnd(1,50)+k,ans=["1","i","−1","−i"][k];return ch("Easy",`Find i^${n}.`,ans,["1","i","−1","−i"],`i^${n}: power mod 4 = ${k}`);}},
+{l:"Easy",f(){const a=rnd(1,9),b=rnd(1,9),pos=rnd(0,1)===0;const z=pos?`${a} + ${b}i`:`${a} − ${b}i`,conj=pos?`${a} − ${b}i`:`${a} + ${b}i`;return ch("Easy",`Find the complex conjugate of ${z}.`,conj,[`${a} + ${b}i`,`${a} − ${b}i`,`−${a} + ${b}i`,`${b} − ${a}i`],`Conjugate flips the sign of the imaginary part.`);}},
+{l:"Easy",f(){const t=pick([30,45,60,90]),vals={30:"1/2",45:"√2/2",60:"√3/2",90:"1"};return ch("Easy",`Find sin ${t}°.`,vals[t],["1/2","√2/2","√3/2","1","0"],`sin ${t}° = ${vals[t]}`);}},
+{l:"Medium",f(){return ch("Medium",`If sin θ = 3/5, find cos²θ.`,"16/25",["16/25","4/5","9/25","7/25"],`cos²θ = 1 − sin²θ = 1 − 9/25 = 16/25`);}},
+{l:"Medium",f(){const k=rnd(2,9);return ch("Medium",`Find the period of sin(${k}x).`,`2π/${k}`,[`2π/${k}`,`π/${k}`,`π/${2*k}`,`4π/${k}`,`2π${k}`].slice(0,5),`period = 2π/k = 2π/${k}`);}},
+{l:"Easy",f(){const [dx,dy]=pick([[3,4],[5,12],[6,8],[8,15],[9,12]]),k=rnd(1,5),D=5*0+Math.sqrt(dx*dx+dy*dy)*k;return mk("Easy",`Distance between points (0, 0) and (${dx*k}, ${dy*k})?`,D,[D+1,dx*k+dy*k,dx*k,D*2],`d = √(${dx*k}² + ${dy*k}²) = ${D}`);}},
+{l:"Easy",f(){const a=rnd(-10,10),b=a+2*rnd(1,10),m=(a+b)/2;return mk("Easy",`Midpoint of the segment joining (${a}, 0) and (${b}, 0): x-coordinate?`,m,[m+1,a,b,m*2],`x = (${a} + ${b})/2 = ${m}`);}},
+{l:"Easy",f(){const dy=rnd(1,12),dx=rnd(1,12);return mk("Easy",`Slope of the line through (0, 0) and (${dx}, ${dy})?`,fracStr(dy,dx),[fracStr(dx,dy),`${dy+dx}`,fracStr(dy+1,dx),`-${fracStr(dy,dx)}`],`m = Δy/Δx = ${fracStr(dy,dx)}`);}},
+{l:"Hard",f(){const c=rnd(1,30),ans=c%5===0?String(c/5):`${c}/5`;return mk("Hard",`Distance from the origin to the line 3x + 4y ${sg(c,"")} = 0?`,ans,[`${c}/3`,`${c}/4`,`${c}/25`,`${c+1}/5`],`d = |c|/√(3²+4²) = ${ans}`);}},
+{l:"Hard",f(){const g=rnd(-6,6),f=rnd(-6,6),r=rnd(1,7),c=g*g+f*f-r*r;if(rnd(0,1)===0)return mk("Hard",`Centre of the circle x² + y² ${sg(2*g,"x")} ${sg(2*f,"y")} ${sg(c,"")} = 0?`,`(${-g}, ${-f})`,[`(${g}, ${f})`,`(${-g}, ${f})`,`(${f}, ${g})`,`(${-f}, ${-g})`],`Centre = (−g, −f) = (${-g}, ${-f})`);return mk("Hard",`Radius of the circle x² + y² ${sg(2*g,"x")} ${sg(2*f,"y")} ${sg(c,"")} = 0?`,r,[r+1,r*r,g*g+f*f,c],`r = √(g² + f² − c) = ${r}`);}},
+{l:"Medium",f(){const a=rnd(1,9);return ch("Medium",`Focus of the parabola y² = ${4*a}x?`,`(${a}, 0)`,[`(${a}, 0)`,`(0, ${a})`,`(${2*a}, 0)`,`(${-a}, 0)`],`y² = 4ax → focus (a, 0) = (${a}, 0)`);}},
+{l:"Medium",f(){const [a,b,c]=pick([[5,3,4],[13,5,12],[10,6,8],[17,8,15]]);return ch("Medium",`For the ellipse x²/${a*a} + y²/${b*b} = 1, find the focal distance c.`,String(c),[String(c),String(b),String(a),String(c+1),String(a-b)],`c² = a² − b² → c = ${c}`);}},
+{l:"Medium",f(){const n=rnd(2,6),k=rnd(1,5),a=rnd(1,9),ans=a*n*Math.pow(k,n-1);return mk("Medium",`If f(x) = ${a}x^${n}, find f′(${k}).`,ans,[a*n*Math.pow(k,n),a*Math.pow(k,n-1),a*(n-1)*Math.pow(k,n-1),n*k],`f′(x) = ${a*n}x^${n-1}, so f′(${k}) = ${ans}`);}},
+{l:"Hard",f(){const a=rnd(1,9);return mk("Hard",`Find a critical point of f(x) = x³ − ${3*a*a}x.`,a,[-a,0,3*a,a+1],`f′(x) = 3x² − 3a² = 0 → x = ±a`);}},
+{l:"Medium",f(){const t=rnd(0,2),a=rnd(1,9),k=rnd(1,9);if(t===0)return mk("Medium",`Evaluate ∫₀^${k} ${a} dx.`,a*k,[a*k+a,a+k,a*k*k,k],`= a·k = ${a*k}`);if(t===1)return mk("Medium",`Evaluate ∫₀^${k} 2x dx.`,k*k,[k,2*k,k*k+1,k*k*k],`= [x²]₀^${k} = ${k*k}`);return mk("Medium",`Evaluate ∫₀^${k} 3x² dx.`,k*k*k,[k*k,3*k*k,k*k*k+1,k],`= [x³]₀^${k} = ${k*k*k}`);}},
+{l:"Hard",f(){const a=rnd(1,9);if(rnd(0,1)===0)return mk("Hard",`Evaluate lim (x→0) sin(${a}x)/x.`,a,[a+1,1,a*a,a-1],`= a = ${a}`);return mk("Hard",`Evaluate lim (x→${a}) (x² − ${a*a})/(x − ${a}).`,2*a,[a,a*a,0,a+1],`= 2a = ${2*a}`);}},
+{l:"Medium",f(){const s=rnd(2,12),cnt=6-Math.abs(s-7),g=gcd(cnt,36),p=cnt/g,q=36/g;return mk("Medium",`Two fair dice are rolled. Probability that the sum is ${s}?`,`${p}/${q}`,[`${cnt}/36`,`${p+1}/${q}`,`${p}/${q+1}`,`${q}/${p}`],`Favourable = ${cnt}, total = 36`);}},
+{l:"Hard",f(){const n=rnd(3,10),k=rnd(1,n-1);let C=1;for(let i=0;i<k;i++)C=C*(n-i)/(i+1);return mk("Hard",`A fair coin is tossed ${n} times. Probability of exactly ${k} heads?`,fracStr(C,Math.pow(2,n)),[fracStr(C,n),fracStr(C*2,Math.pow(2,n)),fracStr(k,Math.pow(2,n)),fracStr(C+1,Math.pow(2,n))],`C(${n},${k})/2^${n}`);}},
+{l:"Easy",f(){const m=rnd(1,30),d=[rnd(-5,5),rnd(-5,5),rnd(-5,5),rnd(-5,5)],last=-(d[0]+d[1]+d[2]+d[3]);const data=[...d.map(x=>m+x),m+last],mean=data.reduce((a,b)=>a+b,0)/5;return mk("Easy",`Find the mean of: ${data.join(", ")}`,mean,[mean+1,data[0],mean-2,data[4]],`Mean = ${mean}`);}},
+{l:"Medium",f(){const nA=rnd(5,30),nB=rnd(5,30),nAB=rnd(0,Math.min(nA,nB)),U=nA+nB-nAB;return mk("Medium",`n(A) = ${nA}, n(B) = ${nB}, n(A∩B) = ${nAB}. Find n(A∪B).`,U,[nA+nB,nAB,U+1,nA-nB],`n(A∪B) = n(A)+n(B)−n(A∩B) = ${U}`);}},
+{l:"Easy",f(){const [a,b]=[[1,2,2],[2,3,6],[1,4,8]].map(v=>v),u=pick([[1,2,2],[2,3,6],[1,4,8]]),v=pick([[1,2,2],[2,3,6],[1,4,8]]),dot=u[0]*v[0]+u[1]*v[1]+u[2]*v[2];return mk("Easy",`a = (${u.join(", ")}), b = (${v.join(", ")}). Find a · b.`,dot,[dot+1,dot-1,u[0]+v[0],2*dot],`a·b = ${dot}`);}},
+{l:"Medium",f(){const u=pick([[1,2,2],[2,3,6],[1,4,8]]);const m=Math.sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]);return mk("Medium",`Find |a| for a = (${u.join(", ")}).`,m,[m+1,u[0]+u[1]+u[2],m*2,m*m],`|a| = √(${u[0]*u[0]+u[1]*u[1]+u[2]*u[2]}) = ${m}`);}},
+{l:"Hard",f(){const a=rnd(-5,9),b=rnd(-5,9),c=rnd(-5,9),d=rnd(-5,9),ans=a*d-b*c;return mk("Hard",`Find det [[${a}, ${b}], [${c}, ${d}]].`,ans,[a*d+b*c,a*c-b*d,a*b-c*d,a+b+c+d],`ad − bc = ${ans}`);}},
+{l:"Hard",f(){const m=[[rnd(-3,3),rnd(-3,3),rnd(-3,3)],[rnd(-3,3),rnd(-3,3),rnd(-3,3)],[rnd(-3,3),rnd(-3,3),rnd(-3,3)]];const d=m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);return mk("Hard",`Find the determinant of [[${m[0].join(", ")}], [${m[1].join(", ")}], [${m[2].join(", ")}]].`,d,[d+1,d-1,-d,d+2],`Expanded along the first row = ${d}`);}},
+{l:"Medium",f(){const a=rnd(1,6),b=rnd(-5,5),c=rnd(1,6),d=rnd(-5,5),k=rnd(-4,4);return mk("Medium",`f(x) = ${a}x ${b>=0?"+ "+b:"− "+(-b)} and g(x) = ${c}x ${d>=0?"+ "+d:"− "+(-d)}. Find f(g(${k})).`,a*(c*k+d)+b,[c*(a*k+b)+d,a*k+b,c*k+d,a*(c*k+d)],`f(g(${k})) = ${a*(c*k+d)+b}`);}},
+{l:"Medium",f(){const a=rnd(1,6),b=rnd(-9,9),x0=rnd(-9,9),y=a*x0+b;return mk("Medium",`If f(x) = ${a}x ${b>=0?"+ "+b:"− "+(-b)}, find f⁻¹(${y}).`,x0,[x0+1,x0-1,-x0,y],`f⁻¹(y) = (y − b)/a = ${x0}`);}},
+{l:"Medium",f(){const a=rnd(2,9),k=rnd(1,6);return mk("Medium",`Evaluate log base ${a} of ${a}^${k}.`,k,[k+1,a,k*a,k-1],`logₐ(aᵏ) = k = ${k}`);}},
+{l:"Easy",f(){const a=rnd(1,5),b=rnd(-10,10),c=rnd(-6,6),D=b*b-4*a*c;return mk("Easy",`Discriminant of ${a}x² ${sg(b,"x")} ${sg(c,"")} = 0?`,D,[-D,b*b,4*a*c,D+1],`D = b² − 4ac = ${D}`);}},
+{l:"Medium",f(){const a=rnd(-3,3),b=rnd(-5,5),k=rnd(-3,3),v=k*k*k+a*k+b;return mk("Medium",`Find the remainder when x³ ${sg(a,"x")} ${sg(b,"")} is divided by (x − ${k}).`,v,[v+1,-v,a*k,b],`Remainder theorem: f(${k}) = ${v}`);}},
+{l:"Easy",f(){const a=rnd(-20,40),b=rnd(-20,40);return mk("Easy",`Find the arithmetic mean of ${a} and ${b}.`,(a+b)/2,[(a+b)/2+1,a*b,a+b,(a-b)/2],`(a+b)/2 = ${(a+b)/2}`);}},
+{l:"Easy",f(){const b=rnd(2,20),h=rnd(2,20);return mk("Easy",`Triangle with base ${b} cm and height ${h} cm. Area?`,b*h/2,[b*h,b+h,b*h/4,b*h+2],`A = ½bh = ${b*h/2} cm²`);}},
+];
+const GEN={Physics:PHY,Chemistry:CHEM,Maths:MATH};
+const PYQ=[]; // Real past-year questions go here: {s:"Physics",yr:2019,l:"Medium",q,o:[A,B,C,D],a:0,e:"solution"}
+
+const POOLS={};
+function getPool(subj,exam,lvl){
+  const key=subj+"|"+exam+"|"+lvl;
+  if(!POOLS[key]) POOLS[key]={items:[],seen:new Set(),gens:GEN[subj].filter(g=>lvl==="Mix"?(exam==="main"?g.l!=="Hard":g.l!=="Easy"):g.l===lvl)};
+  return POOLS[key];
+}
+function fill(P,n){
+  let tries=0;
+  while(P.items.length<n&&tries<n*80&&P.gens.length){
+    tries++;const g=pick(P.gens);let q;try{q=g.f();}catch(e){continue;}
+    const k=q.q+"|"+q.o.join("|");
+    if(P.seen.has(k))continue;P.seen.add(k);P.items.push(q);
+  }
+  return P.items;
+}
+
+const $=id=>document.getElementById(id);
+const SUBJ={Physics:{en:"PHYSICS",cls:"p",ic:"⚛"},Chemistry:{en:"CHEMISTRY",cls:"c",ic:"⚗"},Maths:{en:"MATHEMATICS",cls:"m",ic:"∑"}};
+const LEVELS=["Mix","Easy","Medium","Hard"];
+const PROG_KEY="innocent_progress_v2";
+let PROG={cur:{att:0,cor:0,wrong:0},prev:null};
+try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||"null");if(d&&d.cur)PROG=d;}catch(e){}
+function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
+const S={subj:"Physics",exam:"main",mode:"custom",count:20,src:"practice",year:"all",lvl:"Mix",queue:[],pos:0,right:0,wrong:0,pool:null,inQuiz:false};
+
+/* ---------- Sound: piano study loop + answer sounds (generated) ---------- */
+let audioCtx=null,toneOn=true,musicMuted=false,ambientTimer=null,ambientBus=null,ambientStarting=false,chordIdx=0;
+const PIANO=[{chord:[48,55,60,64],mel:[72,71,67,64]},{chord:[45,52,57,60],mel:[69,72,74,72]},{chord:[41,48,53,57],mel:[72,69,65,69]},{chord:[43,50,55,59],mel:[67,71,74,71]}];
+const BAR=2.4,mtof=m=>440*Math.pow(2,(m-69)/12);
+function ensureCtx(){return new Promise(res=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return res(null);}
+  if(audioCtx.state==="running")return res(audioCtx);audioCtx.resume().then(()=>res(audioCtx)).catch(()=>res(null));});}
+function note(ctx,bus,midi,t,vol,dur){const f=mtof(midi);[[1,1],[2,0.22],[3,0.07]].forEach(([h,amp])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(f*h,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol*amp,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(bus);o.start(t);o.stop(t+dur+0.05);});}
+function playBar(ctx,bus,bar,t){bar.chord.forEach((m,k)=>note(ctx,bus,m,t+k*0.09,0.05,2.2));bar.mel.forEach((m,k)=>note(ctx,bus,m,t+k*(BAR/4),0.14,1.6));}
+function gainLevel(){return toneOn&&!musicMuted?0.9:0;}
+function updateTone(){if(ambientBus&&audioCtx)ambientBus.gain.setTargetAtTime(gainLevel(),audioCtx.currentTime,0.4);}
+function startAmbient(){if(ambientTimer||ambientStarting)return;ambientStarting=true;
+  ensureCtx().then(ctx=>{if(!ctx){ambientStarting=false;return;}
+    ambientBus=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+    ambientBus.gain.value=gainLevel();ambientBus.connect(lp).connect(ctx.destination);
+    let nextT=0;const tick=()=>{if(!toneOn||musicMuted)return;if(nextT<ctx.currentTime)nextT=ctx.currentTime+0.05;
+      while(nextT<ctx.currentTime+1.2){playBar(ctx,ambientBus,PIANO[chordIdx%PIANO.length],nextT);nextT+=BAR;chordIdx++;}};
+    tick();ambientTimer=setInterval(tick,500);});}
+function blip(ctx,f,t,d,type,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+0.05);}
+function sfx(ok){if(musicMuted)return;ensureCtx().then(ctx=>{if(!ctx)return;const t=ctx.currentTime+0.01;
+  if(ok)[0,4,7,12].forEach((n,i)=>blip(ctx,523.25*Math.pow(2,n/12),t+i*0.09,0.25,"triangle",0.2));
+  else{blip(ctx,220,t,0.35,"sawtooth",0.05);blip(ctx,185,t+0.18,0.4,"sawtooth",0.05);}});}
+function introJingle(){ensureCtx().then(ctx=>{if(!ctx)return;const now=ctx.currentTime+0.05,master=ctx.createGain();
+  master.gain.setValueAtTime(0.0001,now);master.gain.exponentialRampToValueAtTime(0.5,now+0.4);master.gain.setValueAtTime(0.5,now+4.5);master.gain.exponentialRampToValueAtTime(0.0001,now+5.0);master.connect(ctx.destination);
+  const hz=n=>261.63*Math.pow(2,n/12);[0,4,7,12,9,7,4,2,4,7,9,12,14,12,9,7].forEach((n,i)=>{const t=now+0.6+i*0.22,o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(hz(n),t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);o.connect(g).connect(master);o.start(t);o.stop(t+0.22);});});}
+
+/* ---------- One human-like character with expressions ---------- */
+function humanSVG(mood){
+  const laugh=mood==="laugh",angry=mood==="angry";
+  const red=angry?'<ellipse cx="60" cy="60" rx="30" ry="34" fill="#ef4444" opacity=".28"/>':"";
+  const vein=angry?'<path d="M78 40 q4 -4 8 0 t0 8" stroke="#b91c1c" stroke-width="1.6" fill="none" opacity=".7"/>':"";
+  const brows=laugh?'<path d="M38 45 Q46 41 54 45" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M66 45 Q74 41 82 45" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    :angry?'<path d="M37 45 L54 53" stroke="#2b1d14" stroke-width="3.4" stroke-linecap="round"/><path d="M83 45 L66 53" stroke="#2b1d14" stroke-width="3.4" stroke-linecap="round"/>'
+    :'<path d="M38 50 Q46 47 54 50" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M66 50 Q74 47 82 50" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  const eyes=laugh?'<path d="M39 61 Q46 53 53 61" stroke="#2b1d14" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M67 61 Q74 53 81 61" stroke="#2b1d14" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+    :angry?'<ellipse cx="46" cy="61" rx="7" ry="3" fill="#fff"/><ellipse cx="74" cy="61" rx="7" ry="3" fill="#fff"/><circle cx="46" cy="61" r="2.6" fill="#3b2a1f"/><circle cx="74" cy="61" r="2.6" fill="#3b2a1f"/><path d="M38 60 L54 60" stroke="#2b1d14" stroke-width="3"/><path d="M66 60 L82 60" stroke="#2b1d14" stroke-width="3"/>'
+    :'<ellipse cx="46" cy="61" rx="7" ry="4.4" fill="#fff"/><ellipse cx="74" cy="61" rx="7" ry="4.4" fill="#fff"/><circle cx="46" cy="61" r="3.4" fill="#3b2a1f"/><circle cx="74" cy="61" r="3.4" fill="#3b2a1f"/><circle cx="45" cy="60" r="1" fill="#000"/><circle cx="73" cy="60" r="1" fill="#000"/><circle cx="47" cy="59.5" r="1" fill="#fff"/><circle cx="75" cy="59.5" r="1" fill="#fff"/><path d="M38 58 Q46 53 54 58" stroke="#2b1d14" stroke-width="2" fill="none"/><path d="M66 58 Q74 53 82 58" stroke="#2b1d14" stroke-width="2" fill="none"/>';
+  const mouth=laugh?'<path d="M48 86 Q60 102 72 86 Q60 89 48 86 Z" fill="#6b1d1d"/><path d="M50 87 Q60 90 70 87 L70 89 Q60 92 50 89 Z" fill="#fff"/>'
+    :angry?'<path d="M50 92 Q60 86 70 92" stroke="#7f1d1d" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    :'<path d="M50 88 Q60 94 70 88" stroke="#9a4a4a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  const cheeks=laugh?'<ellipse cx="38" cy="75" rx="6" ry="4" fill="#f87171" opacity=".4"/><ellipse cx="82" cy="75" rx="6" ry="4" fill="#f87171" opacity=".4"/>':'';
+  const arms=laugh
+    ?'<path d="M24 50 L11 30 M56 50 L69 30" stroke="#1e3a5f" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="10" cy="27" r="4.5" fill="#e9b48f"/><circle cx="70" cy="27" r="4.5" fill="#e9b48f"/>'
+    :angry
+    ?'<path d="M24 50 L14 68 L27 74 M56 50 L66 68 L53 74" stroke="#1e3a5f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    :'<path d="M24 50 L17 88 M56 50 L63 88" stroke="#1e3a5f" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="17" cy="91" r="4.5" fill="#e9b48f"/><circle cx="63" cy="91" r="4.5" fill="#e9b48f"/>';
+  return '<svg viewBox="0 0 80 146" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'+
+    '<radialGradient id="sk" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fbe3cc"/><stop offset=".6" stop-color="#e9b48f"/><stop offset="1" stop-color="#c98b66"/></radialGradient>'+
+    '<linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3425"/><stop offset="1" stop-color="#1e140d"/></linearGradient>'+
+    '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0b1a2e"/></linearGradient></defs>'+
+    '<path d="M30 96 L29 138 M50 96 L51 138" stroke="#0b1a2e" stroke-width="10" stroke-linecap="round"/>'+
+    '<ellipse cx="25" cy="141" rx="7" ry="3.6" fill="#0f172a"/><ellipse cx="55" cy="141" rx="7" ry="3.6" fill="#0f172a"/>'+
+    '<rect x="35" y="36" width="10" height="10" fill="url(#sk)"/>'+
+    '<path d="M22 48 Q40 42 58 48 L60 98 L20 98 Z" fill="url(#sh)"/>'+
+    '<path d="M34 45 L40 56 L46 45" fill="#f1f5f9"/>'+
+    arms+
+    '<g transform="translate(7,-8) scale(.55)">'+
+    '<ellipse cx="30" cy="64" rx="5" ry="8" fill="#d9a07a"/><ellipse cx="90" cy="64" rx="5" ry="8" fill="#d9a07a"/>'+
+    '<path d="M28 56 Q22 22 60 18 Q98 22 92 56 Q88 38 74 34 Q60 44 46 34 Q32 38 28 56 Z" fill="url(#hr)"/>'+
+    '<path d="M28 56 Q25 70 30 82 L34 60 Z" fill="url(#hr)"/><path d="M92 56 Q95 70 90 82 L86 60 Z" fill="url(#hr)"/>'+
+    '<ellipse cx="60" cy="58" rx="30" ry="34" fill="url(#sk)"/>'+red+
+    '<path d="M60 60 Q56 74 61 77 Q64 78 66 76" stroke="#a86a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+    brows+eyes+cheeks+mouth+vein+
+    '</g></svg>';
+}
+
+/* ---------- Floating character (drag anywhere) ---------- */
+let heroHome=null;
+function placeChar(el,x,y){const w=el.offsetWidth||100,h=el.offsetHeight||125;el.style.left=Math.max(0,Math.min(innerWidth-w,x))+"px";el.style.top=Math.max(0,Math.min(innerHeight-h,y))+"px";}
+function makeDraggable(el){let d=false,ox=0,oy=0;
+  el.addEventListener("pointerdown",e=>{d=true;el.setPointerCapture(e.pointerId);el.classList.remove("walking");const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;el.classList.add("dragging");e.preventDefault();});
+  el.addEventListener("pointermove",e=>{if(d)placeChar(el,e.clientX-ox,e.clientY-oy);});
+  const end=()=>{d=false;el.classList.remove("dragging");heroHome={x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0};};el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);}
+let heroTimer=null;
+function setHero(mood){const h=$("hero");h.classList.remove("angry","laugh");if(mood!=="idle")h.classList.add(mood);h.innerHTML=humanSVG(mood);}
+function heroAct(mood,ms){clearTimeout(heroTimer);setHero(mood);heroTimer=setTimeout(()=>setHero("idle"),ms);}
+let sayTimer=null;
+function sayHero(t){const h=$("hero");let b=h.querySelector(".bubble");if(!b){b=document.createElement("div");b.className="bubble";h.appendChild(b);}b.textContent=t;clearTimeout(sayTimer);sayTimer=setTimeout(()=>b.remove(),2200);}
+setInterval(()=>{if(!S.inQuiz&&$("hub").classList.contains("hidden")===false){}heroAct(Math.random()<0.5?"laugh":"angry",2600);},10000);
+function walkTo(btn){if(!btn)return;btn.scrollIntoView({block:"center",behavior:"smooth"});
+  setTimeout(()=>{const r=btn.getBoundingClientRect(),h=$("hero"),w=h.offsetWidth,hh=h.offsetHeight;
+    let x=r.left-w-6;if(x<4)x=Math.min(innerWidth-w-4,r.right+6);
+    const y=Math.max(4,Math.min(innerHeight-hh-4,r.top+r.height/2-hh/2));
+    h.classList.add("walking");placeChar(h,x,y);setTimeout(()=>h.classList.remove("walking"),900);},380);}
+function returnHome(){const h=$("hero");h.classList.add("walking");const hx=heroHome?heroHome.x:innerWidth-h.offsetWidth-10,hy=heroHome?heroHome.y:innerHeight-h.offsetHeight-10;placeChar(h,hx,hy);setTimeout(()=>h.classList.remove("walking"),900);}
+
+/* ---------- Question pool & queue ---------- */
+function currentPool(){const P=getPool(S.subj,S.exam,S.lvl);if(S.mode==="custom")fill(P,S.count);else fill(P,P.items.length+1);return P;}
+function pyqPool(){return PYQ.filter(x=>x.s===S.subj&&(S.year==="all"||String(x.yr)===String(S.year))&&(S.lvl==="Mix"||x.l===S.lvl));}
+function buildQueue(){
+  const P=currentPool();
+  if(S.src==="pyq"){
+    const real=shuffle(pyqPool()).slice(0,S.count).map(c=>({...c,chosen:null}));
+    const need=S.count-real.length;
+    const extra=(S.year==="all"&&need>0)?shuffle(P.items).slice(0,need).map(c=>({...c,sim:true,chosen:null})):[];
+    S.queue=shuffle([...real,...extra]);S.pos=0;S.right=0;S.wrong=0;return;
+  }
+  if(S.mode==="custom"){S.queue=shuffle(P.items).slice(0,S.count).map(c=>({...c,chosen:null}));}
+  else{S.queue=[{...P.items[P.items.length-1],chosen:null}];}
+  S.pos=0;S.right=0;S.wrong=0;
+}
+function nextFromPool(){const P=getPool(S.subj,S.exam,S.lvl);fill(P,P.items.length+1);return {...P.items[P.items.length-1],chosen:null};}
+
+/* ---------- Screens ---------- */
+function chips(id,items,isActive,onPick){const box=$(id);box.innerHTML="";items.forEach(it=>{const b=document.createElement("button");b.textContent=it.label;if(isActive(it.value))b.classList.add("active");b.addEventListener("click",()=>onPick(it.value));box.appendChild(b);});}
+function openSubject(k){document.body.classList.add("quiz-on");S.subj=k;buildQueue();S.inQuiz=true;$("hub").classList.add("hidden");$("quiz").classList.remove("hidden");renderQuiz();window.scrollTo(0,0);returnHome();}
+function showHub(){document.body.classList.remove("quiz-on");S.inQuiz=false;$("quiz").classList.add("hidden");$("report").classList.add("hidden");$("hub").classList.remove("hidden");renderHub();returnHome();}
+function acc(x){return x.att?Math.round(x.cor*100/x.att):0;}
+function renderReport(){
+  const c=PROG.cur,p=PROG.prev;
+  $("repNow").textContent=c.att?"Sahi: "+c.cor+"   ·   Galat: "+c.wrong+"   ·   Total: "+c.att+"   ·   Accuracy: "+acc(c)+"%":"Is session mein abhi koi question nahi kiya.";
+  if(!p){$("repCmp").textContent="Pichla session abhi nahi hai. Ye session khatam karoge to agle baar tulna dikhegi.";return;}
+  const d=acc(c)-acc(p);
+  const trend=!c.att?"Abhi tulna ke liye questions karo.":d>0?"Tum pehle se behtar ho rahe ho (+"+d+"%)":d<0?"Thoda kam hua ("+d+"%)":"Utne hi par ho, koi badlav nahi";
+  $("repCmp").textContent="Pichla session: Sahi "+p.cor+"   ·   Galat "+p.wrong+"   ·   Accuracy "+acc(p)+"%\n"+trend;
+}
+function showReport(){document.body.classList.remove("quiz-on");$("hub").classList.add("hidden");$("quiz").classList.add("hidden");$("report").classList.remove("hidden");renderReport();window.scrollTo(0,0);}
+function newSession(){if(PROG.cur.att>0)PROG.prev={att:PROG.cur.att,cor:PROG.cur.cor,wrong:PROG.cur.wrong};PROG.cur={att:0,cor:0,wrong:0};saveProg();renderReport();}
+function renderHub(){
+  chips("hubExam",[{label:"JEE Main",value:"main"},{label:"JEE Advanced",value:"adv"}],v=>v===S.exam,v=>{S.exam=v;renderHub();});
+  $("secs").innerHTML="";
+  Object.keys(SUBJ).forEach(k=>{const sj=SUBJ[k];
+    const b=document.createElement("button");b.className="sec "+sj.cls;
+    b.innerHTML='<span class="icon">'+sj.ic+'</span><div class="big">'+sj.en+'</div><div class="meta">Any number of questions · Unlimited · '+(S.exam==="main"?"JEE Main pattern":"JEE Advanced pattern")+'</div>';
+    b.addEventListener("click",()=>openSubject(k));$("secs").appendChild(b);});
+}
+function renderQuiz(){
+  const sj=SUBJ[S.subj];
+  $("qTitle").textContent=sj.en;$("qTitle").className="qt "+sj.cls;
+  $("unlBtn").classList.toggle("active",S.mode==="unlimited");
+  $("srcPrac").classList.toggle("active",S.src==="practice");
+  $("srcPyq").classList.toggle("active",S.src==="pyq");
+  $("yearSel").value=S.year;
+  $("setCount").classList.toggle("active",S.mode==="custom");
+  $("qCount").value=S.count;
+  chips("eChips",[{label:"JEE Main",value:"main"},{label:"JEE Advanced",value:"adv"}],v=>v===S.exam,v=>{S.exam=v;buildQueue();renderQuiz();});
+  chips("lChips",LEVELS.map(l=>({label:l,value:l})),v=>v===S.lvl,v=>{S.lvl=v;buildQueue();renderQuiz();});
+  const total=S.mode==="custom"?S.queue.length:"∞";
+  $("stats").textContent=sj.en+":  Q "+Math.min(S.pos+1,S.mode==="custom"?S.queue.length:S.pos+1)+" / "+total+"   |   Correct: "+S.right+"   Wrong: "+S.wrong;
+  const done=S.mode==="custom"&&S.pos>=S.queue.length;
+  $("doneMsg").classList.toggle("hidden",!done);
+  $("doneMsg").textContent=S.queue.length===0?(S.src==="pyq"?"Is saal ke PYQ abhi add nahi hue hain. All years chuno ya papers bhejo.":"No questions for this level in this exam. Choose Mix."):"Set complete! Press Shuffle for a fresh set.";
+  $("content").classList.toggle("hidden",done);
+  if(done){$("prevBtn").disabled=S.pos===0;$("nextBtn").disabled=true;return;}
+  const card=S.queue[S.pos];
+  $("qlabel").textContent="Question "+(S.pos+1)+" · "+card.lvl;
+  $("qsrc").textContent=card.yr?"JEE "+card.yr+" paper":card.sim?"Similar to PYQ pattern · not from a paper":"";
+  $("question").textContent=card.q;
+  const ob=$("opts");ob.innerHTML="";
+  card.o.forEach((text,i)=>{const b=document.createElement("button");b.className="opt";
+    const k=document.createElement("span");k.className="k";k.textContent=String.fromCharCode(65+i)+".";
+    b.append(k,document.createTextNode(text));
+    if(card.chosen!==null){b.disabled=true;if(i===card.a)b.classList.add("good");else if(i===card.chosen)b.classList.add("bad");}
+    else b.addEventListener("click",()=>choose(i));ob.appendChild(b);});
+  const ex=$("exp");
+  if(card.chosen!==null){const v=card.chosen===card.a?"Correct!":"Wrong answer.";ex.innerHTML="";
+    const title=document.createElement("b");title.textContent=v+" Correct answer: "+String.fromCharCode(65+card.a)+". "+card.o[card.a];
+    const body=document.createElement("div");body.textContent="Solution: "+card.e;ex.append(title,body);ex.classList.remove("hidden");}
+  else ex.classList.add("hidden");
+  $("prevBtn").disabled=S.pos===0;
+  $("nextBtn").disabled=S.mode==="custom"&&S.pos>=S.queue.length-1;
+}
+function choose(i){const card=S.queue[S.pos];card.chosen=i;const ok=i===card.a;
+  if(ok){S.right++;heroAct("laugh",2600);sayHero("Good!");}else{S.wrong++;heroAct("angry",2600);}
+  PROG.cur.att++;if(ok)PROG.cur.cor++;else PROG.cur.wrong++;saveProg();
+  sfx(ok);renderQuiz();
+  if(!ok)setTimeout(()=>walkTo($("opts").children[card.a]),120);
+}
+function next(){
+  if(S.mode==="unlimited"&&S.pos>=S.queue.length-1){S.queue.push(nextFromPool());}
+  if(S.pos<S.queue.length-1||(S.mode==="unlimited"&&S.pos<S.queue.length)){S.pos++;renderQuiz();returnHome();}
+  else if(S.mode==="custom"&&S.pos<S.queue.length){S.pos++;renderQuiz();returnHome();}
+}
+function prev(){if(S.pos>0){S.pos--;renderQuiz();returnHome();}}
+
+$("prevBtn").addEventListener("click",prev);
+$("nextBtn").addEventListener("click",next);
+$("restartBtn").addEventListener("click",()=>{buildQueue();renderQuiz();returnHome();});
+$("backBtn").addEventListener("click",showHub);
+$("toneBtn").addEventListener("click",()=>{toneOn=!toneOn;updateTone();if(toneOn)startAmbient();$("toneBtn").textContent="Study tone: "+(toneOn?"On":"Off");});
+$("setCount").addEventListener("click",()=>{S.count=Math.min(1000,Math.max(1,parseInt($("qCount").value,10)||1));S.mode="custom";buildQueue();renderQuiz();returnHome();});
+$("unlBtn").addEventListener("click",()=>{S.mode="unlimited";buildQueue();renderQuiz();returnHome();});
+$("qCount").addEventListener("keydown",e=>{if(e.key==="Enter")$("setCount").click();});
+$("srcPrac").addEventListener("click",()=>{S.src="practice";buildQueue();renderQuiz();returnHome();});
+$("srcPyq").addEventListener("click",()=>{S.src="pyq";S.mode="custom";buildQueue();renderQuiz();returnHome();});
+(function(){const ys=$("yearSel");const a=document.createElement("option");a.value="all";a.textContent="All 2002–2026";ys.appendChild(a);for(let y=2026;y>=2002;y--){const o=document.createElement("option");o.value=String(y);o.textContent=String(y);ys.appendChild(o);}})();
+$("yearSel").addEventListener("change",e=>{S.year=e.target.value;buildQueue();renderQuiz();});
+$("newProg").addEventListener("click",showReport);
+$("repBack").addEventListener("click",showHub);
+$("repNew").addEventListener("click",newSession);
+document.addEventListener("pointerdown",startAmbient,{once:true});
+
+/* ---------- Intro: 5 seconds ---------- */
+(function intro(){
+  const el=document.createElement("div");el.id="intro";
+  el.innerHTML='<div class="grid"></div><div class="ring"></div><div class="ring2"></div><div class="small">Study with</div><div class="title"></div><div class="bar"><i></i></div><div class="tag">JEE · PHYSICS · CHEMISTRY · MATHS</div>';
+  const tt=el.querySelector(".title");"Innocent".split("").forEach((ch,i)=>{const s=document.createElement("span");s.textContent=ch;s.style.setProperty("--d",(1.2+i*0.12).toFixed(2)+"s");tt.appendChild(s);});
+  document.body.appendChild(el);introJingle();
+  const close=()=>{el.remove();startAmbient();};
+  el.addEventListener("click",close);setTimeout(close,5000);
+})();
+
+setHero("idle");
+const h0=$("hero");placeChar(h0,innerWidth-h0.offsetWidth-10,innerHeight*0.3);makeDraggable(h0);
+renderHub();
+
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
